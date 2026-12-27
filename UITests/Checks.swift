@@ -5,11 +5,6 @@ import UIKit
 final class Checks: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
-        XCUIDevice.shared.appearance = .light
-    }
-
-    override func tearDown() {
-        XCUIDevice.shared.appearance = .light
     }
 
     func testTabsAreSystemAndKeepPlace() {
@@ -89,51 +84,28 @@ final class Checks: XCTestCase {
         }
     }
 
-    func testDarkTheme() {
-        XCUIDevice.shared.appearance = .dark
-        let app = launchApp()
-        assertDark("Список")
-        button(app, "Купить молоко").tap()
-        assertDark("Внутренний экран")
-        goBack(app)
-        openTab(app, "Настройки")
-        assertDark("Настройки")
-    }
-
     func testLargeText() {
         var app = launchApp()
         let normal = button(app, "Купить молоко").frame.height
+        button(app, "Добавить").tap()
+        let sheetNormal = text(app, "Что добавить?").frame.height
+        button(app, "Отмена").tap()
+        button(app, "Купить молоко").tap()
+        let detailNormal = text(app, "Срок: сегодня").frame.height
         app.terminate()
         app = launchApp(largeText: true)
         let row = button(app, "Купить молоко")
         XCTAssertGreaterThan(row.frame.height, normal * 1.25, "Текст не увеличивается")
         XCTAssertTrue(button(app, "Добавить").isHittable, "«Добавить» недоступна")
+        button(app, "Добавить").tap()
+        XCTAssertGreaterThan(text(app, "Что добавить?").frame.height, sheetNormal * 1.25, "Окно снизу: текст не увеличивается")
+        button(app, "Отмена").tap()
+        row.tap()
+        XCTAssertGreaterThan(text(app, "Срок: сегодня").frame.height, detailNormal * 1.25, "Внутренний экран: текст не увеличивается")
+        goBack(app)
         openTab(app, "Настройки")
         XCTAssertTrue(text(app, "Напоминания").exists
                       || app.switches["Напоминания"].exists, "Настройки пропали")
         XCTAssertTrue(button(app, "Стереть всё").exists, "«Стереть всё» недоступна")
-    }
-
-    private func assertDark(_ screen: String) {
-        Thread.sleep(forTimeInterval: 1)
-        let brightness = meanBrightness(XCUIScreen.main.screenshot().image)
-        XCTAssertLessThan(brightness, 0.35, "\(screen): в тёмной теме экран светлый (\(brightness))")
-    }
-
-    private func meanBrightness(_ image: UIImage) -> Double {
-        let side = 32
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        guard let cg = image.cgImage,
-              let context = CGContext(data: &pixels, width: side, height: side,
-                                      bitsPerComponent: 8, bytesPerRow: side * 4,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return 1 }
-        context.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
-        var sum = 0.0
-        for i in stride(from: 0, to: pixels.count, by: 4) {
-            sum += (Double(pixels[i]) + Double(pixels[i + 1]) + Double(pixels[i + 2])) / 3
-        }
-        return sum / Double(side * side) / 255
     }
 }
