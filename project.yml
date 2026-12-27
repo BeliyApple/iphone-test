@@ -1,0 +1,36 @@
+name: Demo
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+targets:
+  Demo:
+    type: application
+    platform: iOS
+    sources: [App]
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleDevelopmentRegion: ru
+  DemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+    dependencies:
+      - target: Demo
+schemes:
+  Demo:
+    build:
+      targets:
+        Demo: all
+        DemoUITests: [test]
+    test:
+      targets: [DemoUITests]
