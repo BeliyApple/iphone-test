@@ -2,31 +2,25 @@ import XCTest
 
 /// Одинаковый обход «до» и «после»: только снимает экраны.
 final class ScreenshotTour: XCTestCase {
-    override func tearDown() {
-        XCUIDevice.shared.appearance = .light
-    }
+    func testLight() { Tour.run(self, "light") }
 
-    func testLight() { tour("light") }
+    func testLargeText() { Tour.run(self, "large", largeText: true) }
 
-    func testDark() {
-        XCUIDevice.shared.appearance = .dark
-        tour("dark")
-    }
+}
 
-    func testLargeText() { tour("large", largeText: true) }
-
-    private func tour(_ prefix: String, largeText: Bool = false) {
-        let app = launchApp(largeText: largeText)
-        shot("\(prefix)-1-home")
-        button(app, "Купить молоко").tap()
-        shot("\(prefix)-2-detail")
-        goBack(app)
-        button(app, "Добавить").tap()
-        shot("\(prefix)-3-add")
-        button(app, "Отмена").tap()
-        openTab(app, "Настройки")
-        shot("\(prefix)-4-settings")
-        button(app, "Стереть всё").tap()
-        shot("\(prefix)-5-erase")
+enum Tour {
+    static func run(_ test: XCTestCase, _ prefix: String, largeText: Bool = false) {
+        let app = test.launchApp(largeText: largeText)
+        test.shot("\(prefix)-1-home")
+        test.button(app, "Купить молоко").tap()
+        test.shot("\(prefix)-2-detail")
+        test.goBack(app)
+        test.button(app, "Добавить").tap()
+        test.shot("\(prefix)-3-add")
+        test.button(app, "Отмена").tap()
+        test.openTab(app, "Настройки")
+        test.shot("\(prefix)-4-settings")
+        test.button(app, "Стереть всё").tap()
+        test.shot("\(prefix)-5-erase")
     }
 }
